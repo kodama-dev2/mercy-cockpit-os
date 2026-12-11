@@ -157,3 +157,23 @@ Beberapa opsi nama yang disarankan sesuai gaya proyek:
   6. **Geofence Pengingat Tiba** (kartu ringkas catatan suara & PR siap review saat tiba di rumah/kantor).
   7. **Voice-to-Agent** (kirim instruksi suara cepat langsung ke Grok Bot / Gemini).
 - **Prototipe Interaktif:** Versi prototipe UI/UX interaktif layar widescreen 10,25 inci juga dimasukkan langsung ke repository GitHub dalam format HTML standalone (`prototype/index.html`) agar dapat dibuka kapan saja di browser lokal tanpa proses build.
+
+---
+
+## 10. Penambahan Ekosistem Mini App Custom & Integrasi Repo Pribadi (11 Desember 2026)
+- Pengguna mengusulkan ide Mini App custom baru dan meminta mengambil ide dari repo-repo GitHub miliknya yang sudah canggih. Setelah dievaluasi, pengguna menyetujui **seluruhnya** untuk ditambahkan ke dokumentasi.
+- **Keputusan:** Menambahkan bagian baru **"Ekosistem Mini App Custom & Integrasi Repo Pribadi"** (bagian 9 di `FITUR.md`) yang terdiri dari dua kelompok:
+  - **A. Mini App Utilitas & Hardware Companion (4 Mini App):**
+    1. **CCTV Jabodetabek (Live Traffic Cam):** Grid 4–6 titik CCTV tol & jalan utama favorit (Jasa Marga / ATCS / RTTMC / stream HLS publik); full-grid saat Mode Parkir, cuplikan/audio ringkas saat mengemudi.
+    2. **Dashcam & HP Cam Viewer:** Live view & tarik rekaman dashcam Wi-Fi (70mai, DDPAI, Viofo) via RTSP/HTTP lokal (disarankan SIM 4G di AI Box agar Wi-Fi tidak bentrok dengan hotspot HP), serta streaming kamera HP via WebRTC/MJPEG lokal.
+    3. **Saldo e-Money via NFC Companion HP:** Dicatat jujur bahwa AI Box standar tidak punya chip NFC, sehingga tap dilakukan di belakang HP lalu companion HP mengirim saldo terakhir ke kartu "e-Money" di Mercy CockpitOS, plus alert saldo di bawah Rp50.000 sebelum masuk tol. Opsional jangka panjang: USB NFC reader (misalnya ACR122U) jika AI Box mendukung USB OTG.
+    4. **Keyboard HP (Remote Typing via WebSocket/QR):** Scan QR code lokal di layar mobil dari browser HP, lalu ketik/paste URL, alamat, atau prompt dari HP yang langsung masuk ke kolom input aktif lewat WebSocket lokal + custom Android IME.
+  - **B. Mini App Integrasi Repo GitHub Pribadi (6 Integrasi):**
+    1. `task-ghostapp` & `journal-me-ghostapp` (`kodama-dev2`): tujuan sinkronisasi Voice Note Taker (tugas & jurnal harian).
+    2. `finlog-catat` (`kodama-dev2`): catat pengeluaran bensin, tol, dan parkir lewat suara.
+    3. `symon` & `synapse-watch` (`kodama-dev2`): kartu monitor status server, layanan, dan alert.
+    4. `worldmonitor-kodam` & `sitrep-osint-sources` (`kodama-dev2`): Mini App *Situation Room* / ringkasan situasi & berita yang bisa dibacakan TTS saat macet.
+    5. `loo-locator-joyride` & `kuliner-halal` (`kodama-dev2`): pintasan cari toilet/rest area dan tempat makan halal terdekat di sepanjang rute.
+    6. `crypto-watchtower-ai` (`kodama-dev1`): widget pantau harga & alert pasar secara ringkas.
+- **Prinsip yang disepakati:** Detail, grid penuh, dan video live hanya saat Mode Parkir; saat Mode Jalan cukup ringkasan/badge atau TTS. `README.md` juga diperbarui agar halaman depan repo sinkron dengan `FITUR.md`.
+

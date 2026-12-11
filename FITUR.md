@@ -139,3 +139,68 @@ Fitur tambahan agar pengalaman di kabin GLC 200 terasa seperti cockpit modern ya
 - [ ] **Info Ganjil-Genap & Batas Kecepatan (Jakarta):** Badge tipis di pojok layar yang otomatis menampilkan status hari ganjil/genap serta peringatan halus saat kecepatan melewati batas tol yang diatur pengguna.
 - [ ] **Geofence Pengingat Tiba:** Begitu mobil memasuki area rumah atau kantor, tampil kartu ringkas berisi rangkuman catatan suara hari itu dan jumlah PR/agent yang siap ditinjau.
 - [ ] **Voice-to-Agent:** Selain mencatat ide, tersedia tombol suara cepat untuk langsung mengirim instruksi singkat ke Grok Bot atau Gemini tanpa mengetik.
+
+---
+
+## 9. Ekosistem Mini App Custom & Integrasi Repo Pribadi
+
+Mini App adalah modul kecil yang tampil sebagai kartu di Panel Kanan atau sebagai pintasan di App Drawer Mercy CockpitOS. Prinsip umum untuk semua Mini App:
+- **Aman saat menyetir:** Saat Mode Jalan, Mini App hanya menampilkan ringkasan satu baris/badge atau dibacakan lewat TTS. Tampilan detail, grid penuh, dan video live hanya dibuka saat **Mode Parkir**.
+- **Modular:** Setiap Mini App bisa diaktifkan/dinonaktifkan dari pengaturan, dan kegagalan koneksi satu Mini App tidak mengganggu launcher utama.
+- **Privasi:** Token/API key repo pribadi disimpan terenkripsi di AI Box dan memakai akun/token dengan izin seminimal mungkin (*read-only* bila cukup).
+
+### A. Mini App Utilitas & Hardware Companion
+
+#### 1. CCTV Jabodetabek (Live Traffic Cam)
+- [ ] **Grid 4–6 Titik Favorit:** Menampilkan grid CCTV tol & jalan utama yang dipilih pengguna (misalnya kamera Jasa Marga, ATCS Dishub, RTTMC Korlantas, atau stream HLS publik lainnya) untuk cek visual kemacetan atau banjir sebelum lewat.
+- [ ] **Mode Parkir:** Tampilkan full-grid 4–6 kamera dengan sekali tap untuk memperbesar satu kamera.
+- [ ] **Saat Mengemudi:** Hanya cuplikan gambar statis (*snapshot* yang diperbarui berkala) atau ringkasan audio singkat, tanpa video bergerak agar tidak mendistraksi.
+- [ ] **Catatan Teknis:** Ketersediaan dan format stream publik bergantung pada penyedia (sebagian memakai HLS/MJPEG, sebagian hanya snapshot JPEG) dan bisa berubah sewaktu-waktu; perlu fallback "kamera tidak tersedia".
+
+#### 2. Dashcam & HP Cam Viewer
+- [ ] **Dashcam Wi-Fi (70mai, DDPAI, Viofo):** Live view kamera depan dan tarik daftar/file rekaman lewat RTSP atau HTTP lokal dashcam (protokol berbeda tiap merek, perlu diuji per perangkat).
+- [ ] **Catatan Jaringan:** AI Box hanya punya satu radio Wi-Fi. Jika Wi-Fi AI Box tersambung ke hotspot dashcam, koneksi hotspot HP bisa terputus. Solusi: gunakan **SIM 4G di AI Box** untuk internet, sehingga Wi-Fi bebas dipakai untuk dashcam (atau sebaliknya).
+- [ ] **HP Cam:** HP menjalankan halaman/companion kecil yang men-streaming kamera via WebRTC atau MJPEG lokal (satu hotspot/Wi-Fi) ke layar mobil, misalnya untuk memantau kursi belakang, anak, atau barang.
+- [ ] **Keamanan Berkendara:** Live view video hanya aktif saat Mode Parkir atau untuk penumpang; saat Mode Jalan layar kembali ke tampilan ringkas.
+
+#### 3. Saldo e-Money via NFC Companion HP
+- [ ] **Keterbatasan Hardware (dicatat jujur):** AI Box standar **tidak memiliki chip NFC**, sehingga kartu Flazz/e-Money/Brizzi/TapCash **tidak bisa di-tap langsung** ke layar mobil atau ke AI Box.
+- [ ] **Solusi Companion HP:** Tap kartu di belakang HP seperti biasa → companion mini di HP membaca saldo terakhir → otomatis dikirim lewat Bluetooth atau Wi-Fi lokal ke kartu **"e-Money"** di Mercy CockpitOS.
+- [ ] **Alert Saldo Rendah:** Peringatan suara/badge halus jika saldo di bawah Rp50.000 sebelum masuk gerbang tol.
+- [ ] **Tampilan:** Saat Mode Jalan hanya tampil angka saldo terakhir + waktu pembaruan; riwayat transaksi lengkap hanya saat Mode Parkir.
+- [ ] **Opsional Jangka Panjang:** USB NFC reader (misalnya ACR122U) jika model AI Box mendukung USB OTG dan tersedia port USB tambahan.
+- [ ] **Catatan Teknis:** Pembacaan saldo NFC bergantung pada dukungan NFC HP dan format kartu masing-masing penerbit; companion hanya membaca saldo, tidak melakukan transaksi.
+
+#### 4. Keyboard HP (Remote Typing via WebSocket/QR)
+- [ ] **Pairing via QR Code:** Layar mobil menampilkan QR code kecil berisi alamat server lokal (satu hotspot/Wi-Fi) → buka dari browser HP tanpa perlu install aplikasi berat.
+- [ ] **Kirim Teks Real-time:** Ketik atau paste URL, alamat tujuan, atau prompt di HP, langsung terkirim ke kolom input aktif di Mercy CockpitOS lewat WebSocket lokal.
+- [ ] **Custom Android IME:** Mercy CockpitOS menyediakan keyboard/IME sendiri di AI Box yang menerima teks dari HP dan memasukkannya ke field yang sedang aktif.
+- [ ] **Keamanan:** Sesi pairing memakai token acak per sesi dan hanya menerima koneksi dari jaringan lokal yang sama.
+- [ ] **Aturan Berkendara:** Mengetik dari HP sebaiknya dilakukan oleh penumpang atau saat mobil berhenti/parkir; pengemudi tetap diarahkan memakai input suara (Voice Note / Voice-to-Agent).
+
+### B. Mini App Integrasi Repo GitHub Pribadi (`kodama-dev2` & `kodama-dev1`)
+
+#### 1. `task-ghostapp` & `journal-me-ghostapp` (`kodama-dev2`)
+- [ ] Jadikan tujuan sinkronisasi langsung untuk **Voice Note Taker** di mobil: catatan tugas masuk ke `task-ghostapp`, catatan jurnal/refleksi harian masuk ke `journal-me-ghostapp`.
+- [ ] Konfirmasi suara (TTS) setelah catatan berhasil tersinkron; jika offline, antre lokal lalu kirim saat koneksi kembali.
+
+#### 2. `finlog-catat` (`kodama-dev2`)
+- [ ] Catat pengeluaran bensin, tol, dan parkir lewat suara (contoh: *"isi bensin 300 ribu"*) → otomatis diparsing menjadi nominal + kategori → masuk ke log keuangan `finlog-catat`.
+- [ ] Ringkasan pengeluaran perjalanan singkat saat akhir trip (Mode Parkir).
+
+#### 3. `symon` & `synapse-watch` (`kodama-dev2`)
+- [ ] Kartu monitor status server, layanan, dan alert langsung di Panel Kanan layar mobil.
+- [ ] Saat Mode Jalan tampil badge jumlah layanan bermasalah + opsi "bacakan alert" lewat TTS; detail hanya saat Mode Parkir.
+
+#### 4. `worldmonitor-kodam` & `sitrep-osint-sources` (`kodama-dev2`)
+- [ ] Mini App **Situation Room**: ringkasan situasi & berita global/lokal dari `worldmonitor-kodam` dan daftar sumber `sitrep-osint-sources`.
+- [ ] Dibacakan lewat TTS saat macet agar tetap bisa mengikuti update tanpa melihat layar.
+
+#### 5. `loo-locator-joyride` & `kuliner-halal` (`kodama-dev2`)
+- [ ] Pintasan cepat untuk mencari toilet/rest area terdekat (`loo-locator-joyride`) dan tempat makan halal terdekat (`kuliner-halal`) di sepanjang rute.
+- [ ] Hasil ditampilkan sebagai daftar singkat dengan jarak/ETA dan tombol besar "Navigasi ke sini" (membuka Google Maps/Waze).
+
+#### 6. `crypto-watchtower-ai` (`kodama-dev1`)
+- [ ] Widget ringkas pantau harga & alert pasar dari `crypto-watchtower-ai` di Panel Kanan.
+- [ ] Alert dibacakan lewat TTS; grafik dan detail hanya ditampilkan saat Mode Parkir.
+
