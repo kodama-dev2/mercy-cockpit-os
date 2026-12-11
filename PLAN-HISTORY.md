@@ -144,3 +144,16 @@ Beberapa opsi nama yang disarankan sesuai gaya proyek:
   2. Push `FITUR.md` dan `PLAN-HISTORY.md` ke repository GitHub.
   3. (Opsional) Membuat mockup UI interaktif proporsi layar 10,25 inci GLC 200 untuk validasi layout sebelum mulai koding Android.
   4. Mulai pengembangan aplikasi Android Launcher (Fase 1), dengan antarmuka modular `ObdService` siap pakai untuk Fase 2.
+
+---
+
+## 9. Penambahan Fitur Pengalaman Cockpit & Prototipe UI ke Repo
+- Pengguna meminta saran fitur tambahan agar nuansa cockpit semakin terasa nyata dan menyetujui seluruh 7 fitur yang disarankan:
+  1. **Drive Briefing saat Mobil Nyala** (animasi singkat + ringkasan suara AI 15 detik: cuaca, lalu lintas, status Cloud Agent/PR).
+  2. **Preset Mode Cockpit 1 Tap** (*Commute*, *Night Focus* dengan layar redup untuk tol/malam, dan *Parkir/Lounge*).
+  3. **Gestur Tanpa Lihat Layar** (tahan 1 detik untuk rekam Voice Note, geser dua jari untuk kontrol media).
+  4. **Auto Parking Pin + Catatan Lantai** (simpan GPS parkir terakhir otomatis + catatan suara lantai/tiang parkir).
+  5. **Info Ganjil-Genap & Batas Kecepatan (Jakarta)** (badge tipis ganjil/genap otomatis + peringatan halus batas tol).
+  6. **Geofence Pengingat Tiba** (kartu ringkas catatan suara & PR siap review saat tiba di rumah/kantor).
+  7. **Voice-to-Agent** (kirim instruksi suara cepat langsung ke Grok Bot / Gemini).
+- **Prototipe Interaktif:** Versi prototipe UI/UX interaktif layar widescreen 10,25 inci juga dimasukkan langsung ke repository GitHub dalam format HTML standalone (`prototype/index.html`) agar dapat dibuka kapan saja di browser lokal tanpa proses build.

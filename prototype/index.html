@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mercy CockpitOS — Prototipe UI 10,25"</title>
+  <style>
+    :root {
+      --ambient: #38BDF8;
+      --ambient-rgb: 56, 189, 248;
+      --bg-deep: #07090d;
+      --bg-panel: #10151d;
+      --bg-card: #161d28;
+      --bg-elevated: #1c2533;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f3f6fb;
+      --muted: #9aa7b8;
+      --danger: #fb7185;
+      --ok: #34d399;
+      --warn: #f59e0b;
+      --bezel: #0a0c10;
+      --screen-dim: 1;
+      --radius: 18px;
+      --radius-sm: 12px;
+      --dock-w: 78px;
+      --font: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background:
+        radial-gradient(1200px 600px at 20% -10%, rgba(var(--ambient-rgb), 0.12), transparent 55%),
+        radial-gradient(900px 500px at 90% 10%, rgba(15, 23, 42, 0.9), transparent 50%),
+        linear-gradient(160deg, #0b1018 0%, #121821 45%, #0a0e14 100%);
+      color: var(--text);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    .page {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .page-header h1 {
+      font-size: 1.35rem;
+      font-weight: 650;
+      letter-spacing: 0.02em;
+    }
+    .page-header p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+    .badge-doc {
+      font-size: 0.75rem;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.03);
+    }
+
+    /* —— Outer simulator toolbar —— */
+    .toolbar {
+      display: grid;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(12, 16, 24, 0.85);
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+      backdrop-filter: blur(8px);
+    }
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .toolbar-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      min-width: 110px;
+    }
+    .chip-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.03);
+      color: var(--muted);
+      font-size: 0.82rem;
+      transition: border-color .2s, color .2s, background .2s, box-shadow .2s;
+    }
+    .chip:hover { color: var(--text); border-color: rgba(255,255,255,0.18); }
+    .chip.active {
+      color: #061018;
+      background: var(--ambient);
+      border-color: transparent;
+      box-shadow: 0 0 0 1px rgba(var(--ambient-rgb), 0.35), 0 8px 24px rgba(var(--ambient-rgb), 0.25);
+      font-weight: 600;
+    }
+    .chip.color {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 50%;
+      position: relative;
+    }
+    .chip.color span {
+      position: absolute;
+      inset: 5px;
+      border-radius: 50%;
+      background: var(--swatch);
+    }
+    .chip.color.active {
+      background: transparent;
+      box-shadow: 0 0 0 2px var(--ambient);
+    }
+    .slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 220px;
+    }
+    .slider-wrap input[type="range"] {
+      flex: 1;
+      accent-color: var(--ambient);
+      height: 4px;
+    }
+    .speed-readout {
+      min-width: 72px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 650;
+      color: var(--ambient);
+    }
+    .speed-readout.alert { color: var(--danger); animation: pulse 1.2s ease-in-out infinite; }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+    .sim-btn {
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      transition: border-color .2s, background .2s;
+    }
+    .sim-btn:hover {
+      border-color: rgba(var(--ambient-rgb), 0.55);
+      background: rgba(var(--ambient-rgb), 0.12);
+    }
+
+    /* —— Device bezel —— */
+    .device-stage {
+      display: flex;
+      justify-content: center;
+      padding: 8px 0 20px;
+    }
+    .device {
+      width: min(1100px, 100%);
+      aspect-ratio: 1025 / 430;
+      background: linear-gradient(180deg, #141820, #080a0e);
+      border-radius: 28px;
+      padding: 14px;
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.06),
+        0 30px 80px rgba(0,0,0,0.55),
+        inset 0 1px 0 rgba(255,255,255,0.08);
+      position: relative;
+    }
+    .ambient-strip {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      top: 6px;
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, var(--ambient), transparent);
+      box-shadow: 0 0 18px rgba(var(--ambient-rgb), 0.75);
+      opacity: 0.95;
+      pointer-events: none;
+    }
+    .screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      background: var(--bg-deep);
+      border: 1px solid rgba(var(--ambient-rgb), 0.28);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.03);
+      display: grid;
+      grid-template-columns: var(--dock-w) 1fr;
+      position: relative;
+      filter: brightness(var(--screen-dim));
+      transition: filter .35s ease, border-color .25s ease;
+    }
+
+    /* Toast / TTS banner */
+    .toast {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-120%);
+      z-index: 40;
+      max-width: min(70%, 520px);
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(12, 18, 28, 0.92);
+      border: 1px solid rgba(var(--ambient-rgb), 0.45);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.45), 0 0 24px rgba(var(--ambient-rgb), 0.2);
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform .35s ease, opacity .35s ease;
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+    .toast .wave {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 40% 40%, var(--ambient), transparent 70%);
+      box-shadow: 0 0 0 0 rgba(var(--ambient-rgb), 0.5);
+      animation: rip 1.4s infinite;
+      flex-shrink: 0;
+    }
+    @keyframes rip {
+      0% { box-shadow: 0 0 0 0 rgba(var(--ambient-rgb), 0.45); }
+      70% { box-shadow: 0 0 0 10px rgba(var(--ambient-rgb), 0); }
+      100% { box-shadow: 0 0 0 0 rgba(var(--ambient-rgb), 0); }
+    }
+
+    /* Dock */
+    .dock {
+      background: linear-gradient(180deg, #0e131b, #0a0e14);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 8px 12px;
+      gap: 6px;
+      user-select: none;
+    }
+    .dock-clock {
+      font-size: 0.78rem;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
+      margin-bottom: 2px;
+    }
+    .dock-badge {
+      font-size: 0.58rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 3px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(var(--ambient-rgb), 0.35);
+      color: var(--ambient);
+      margin-bottom: 4px;
+      white-space: nowrap;
+    }
+    .dock-preset {
+      font-size: 0.55rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-align: center;
+      line-height: 1.2;
+      max-width: 100%;
+    }
+    .dock-btn {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--muted);
+      border: 1px solid transparent;
+      transition: background .2s, color .2s, border-color .2s, box-shadow .2s;
+    }
+    .dock-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .dock-btn span { font-size: 0.55rem; letter-spacing: 0.02em; }
+    .dock-btn:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+    .dock-btn.active {
+      color: var(--ambient);
+      background: rgba(var(--ambient-rgb), 0.12);
+      border-color: rgba(var(--ambient-rgb), 0.35);
+      box-shadow: 0 0 18px rgba(var(--ambient-rgb), 0.18);
+    }
+    .dock-spacer { flex: 1; }
+    .dock-mbux {
+      width: 52px;
+      border-radius: 14px;
+      padding: 8px 4px;
+      font-size: 0.58rem;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      text-align: center;
+      line-height: 1.15;
+    }
+    .dock-mbux:hover, .dock-mbux.active {
+      color: var(--ambient);
+      border-color: rgba(var(--ambient-rgb), 0.45);
+    }
+    .hold-hint {
+      font-size: 0.5rem;
+      color: rgba(154, 167, 184, 0.7);
+      text-align: center;
+      margin-top: 2px;
+      line-height: 1.2;
+    }
+
+    /* Main workspace */
+    .workspace {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      background: radial-gradient(800px 400px at 30% 0%, rgba(var(--ambient-rgb), 0.06), transparent 55%), var(--bg-deep);
+    }
+    .view { display: none; height: 100%; min-height: 0; }
+    .view.active { display: flex; }
+
+    /* Home 3-zone */
+    .home-split {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+    }
+    .map-pane {
+      position: relative;
+      border-right: 1px solid var(--border);
+      min-height: 0;
+      background: #0b1118;
+      overflow: hidden;
+    }
+    .map-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .map-svg .route {
+      fill: none;
+      stroke: var(--ambient);
+      stroke-width: 3.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      filter: drop-shadow(0 0 6px rgba(var(--ambient-rgb), 0.65));
+    }
+    .map-controls {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      z-index: 2;
+    }
+    .map-controls .pill {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(10, 14, 20, 0.82);
+      border: 1px solid var(--border);
+      font-size: 0.72rem;
+      color: var(--muted);
+      backdrop-filter: blur(6px);
+    }
+    .map-controls .pill.active,
+    .map-controls .pill:hover {
+      color: var(--text);
+      border-color: rgba(var(--ambient-rgb), 0.5);
+    }
+    .map-controls .pill.active {
+      background: rgba(var(--ambient-rgb), 0.18);
+      color: var(--ambient);
+    }
+    .eta-chip {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      z-index: 2;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(10, 14, 20, 0.88);
+      border: 1px solid rgba(var(--ambient-rgb), 0.3);
+      font-size: 0.78rem;
+    }
+    .eta-chip strong { color: var(--ambient); }
+    .map-hold-hint {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      font-size: 0.65rem;
+      color: rgba(154,167,184,0.65);
+      z-index: 2;
+    }
+
+    .cards-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px;
+      min-height: 0;
+      overflow: auto;
+    }
+    .card {
+      background: linear-gradient(180deg, rgba(28, 37, 51, 0.95), rgba(16, 21, 29, 0.98));
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-title {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+    }
+    .agent-list { display: flex; flex-direction: column; gap: 6px; overflow: auto; }
+    .agent-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 8px;
+      align-items: center;
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-align: left;
+    }
+    .agent-row:hover { border-color: rgba(var(--ambient-rgb), 0.35); }
+    .status-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--muted);
+      box-shadow: 0 0 8px currentColor;
+    }
+    .status-dot.running { background: var(--ambient); color: var(--ambient); animation: pulse 1.6s infinite; }
+    .status-dot.done { background: var(--ok); color: var(--ok); }
+    .status-dot.review { background: var(--warn); color: var(--warn); }
+    .status-dot.error { background: var(--danger); color: var(--danger); }
+    .agent-meta { min-width: 0; }
+    .agent-meta .name { font-size: 0.8rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .agent-meta .sub { font-size: 0.68rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .status-badge {
+      font-size: 0.62rem;
+      padding: 3px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .media-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .media-art {
+      width: 42px; height: 42px; border-radius: 10px;
+      background: linear-gradient(135deg, rgba(var(--ambient-rgb),0.55), #1e293b);
+      flex-shrink: 0;
+    }
+    .media-info { flex: 1; min-width: 0; }
+    .media-info .track { font-size: 0.85rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .media-info .artist { font-size: 0.68rem; color: var(--muted); }
+    .media-controls { display: flex; gap: 6px; justify-content: center; margin-top: auto; }
+    .media-controls button {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      display: grid; place-items: center;
+      color: var(--text);
+    }
+    .media-controls button.play {
+      width: 42px; height: 42px;
+      background: rgba(var(--ambient-rgb), 0.2);
+      border-color: rgba(var(--ambient-rgb), 0.45);
+      color: var(--ambient);
+    }
+    .media-controls svg { width: 16px; height: 16px; fill: currentColor; }
+
+    .trip-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .stat {
+      background: rgba(255,255,255,0.03);
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+    }
+    .stat .v {
+      font-size: 1rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--ambient);
+    }
+    .stat .l { font-size: 0.62rem; color: var(--muted); margin-top: 2px; }
+    .stat.alert .v { color: var(--danger); }
+    .pin-btn {
+      margin-top: auto;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px dashed rgba(var(--ambient-rgb), 0.4);
+      color: var(--ambient);
+      font-size: 0.72rem;
+      text-align: center;
+    }
+    .pin-btn:hover { background: rgba(var(--ambient-rgb), 0.1); }
+
+    /* Night Focus */
+    .night-view {
+      width: 100%;
+      height: 100%;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      background: radial-gradient(600px 300px at 50% 40%, rgba(var(--ambient-rgb), 0.08), #05070b 70%);
+      padding: 20px;
+      text-align: center;
+    }
+    .night-speed {
+      font-size: clamp(3.5rem, 12vw, 6rem);
+      font-weight: 200;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      color: rgba(243, 246, 251, 0.92);
+    }
+    .night-speed small {
+      display: block;
+      font-size: 0.9rem;
+      letter-spacing: 0.2em;
+      color: var(--muted);
+      font-weight: 500;
+      margin-top: 6px;
+    }
+    .night-turn {
+      font-size: 1.15rem;
+      color: var(--ambient);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .night-media {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .night-exit {
+      margin-top: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(var(--ambient-rgb), 0.4);
+      color: var(--ambient);
+      font-size: 0.78rem;
+    }
+
+    /* Generic panels */
+    .panel {
+      width: 100%;
+      height: 100%;
+      flex-direction: column;
+      padding: 14px 16px;
+      gap: 12px;
+      overflow: auto;
+    }
+    .panel-title {
+      font-size: 1.05rem;
+      font-weight: 650;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .panel-sub { font-size: 0.78rem; color: var(--muted); margin-top: -6px; }
+
+    .fullscreen-map .map-pane {
+      border: none;
+      flex: 1;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .agents-full .agent-row { padding: 10px 12px; }
+    .agents-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .primary-btn, .ghost-btn {
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      border: 1px solid var(--border);
+    }
+    .primary-btn {
+      background: rgba(var(--ambient-rgb), 0.2);
+      border-color: rgba(var(--ambient-rgb), 0.45);
+      color: var(--ambient);
+      font-weight: 600;
+    }
+    .ghost-btn { background: rgba(255,255,255,0.04); color: var(--muted); }
+    .ghost-btn:disabled, .primary-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .ghost-btn:not(:disabled):hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
+
+    /* Voice */
+    .voice-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 12px;
+      flex: 1;
+      min-height: 0;
+    }
+    .rec-stage {
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.02);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 20px;
+    }
+    .rec-orb {
+      width: 88px; height: 88px; border-radius: 50%;
+      border: 2px solid rgba(var(--ambient-rgb), 0.45);
+      background: radial-gradient(circle at 40% 35%, rgba(var(--ambient-rgb), 0.35), rgba(10,14,20,0.9));
+      display: grid; place-items: center;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .rec-orb.recording {
+      animation: pulse 1s infinite;
+      box-shadow: 0 0 40px rgba(var(--ambient-rgb), 0.35);
+      border-color: var(--danger);
+    }
+    .rec-orb svg { width: 32px; height: 32px; stroke: var(--text); fill: none; stroke-width: 1.8; }
+    .voice-editor {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+    }
+    .voice-editor textarea {
+      flex: 1;
+      min-height: 120px;
+      resize: none;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(0,0,0,0.25);
+      padding: 12px;
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .toggle-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .toggle-row .chip { flex: 1; text-align: center; min-width: 140px; }
+
+    /* Apps */
+    .app-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .app-tile {
+      aspect-ratio: 1;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.03);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: var(--muted);
+      transition: border-color .2s, color .2s, background .2s;
+      position: relative;
+    }
+    .app-tile:not(.locked):hover {
+      color: var(--ambient);
+      border-color: rgba(var(--ambient-rgb), 0.45);
+      background: rgba(var(--ambient-rgb), 0.08);
+    }
+    .app-tile .icon {
+      width: 36px; height: 36px; border-radius: 12px;
+      background: rgba(255,255,255,0.06);
+      display: grid; place-items: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .app-tile .label { font-size: 0.72rem; }
+    .app-tile.locked {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .app-tile.locked::after {
+      content: "Parkir";
+      position: absolute;
+      top: 8px; right: 8px;
+      font-size: 0.55rem;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .lock-note {
+      font-size: 0.75rem;
+      color: var(--warn);
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    /* Trip / OBD */
+    .obd-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .obd-tile {
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.03);
+      padding: 12px;
+      min-height: 86px;
+    }
+    .obd-tile .l { font-size: 0.68rem; color: var(--muted); margin-bottom: 6px; }
+    .obd-tile .v { font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ambient); }
+    .obd-tile .u { font-size: 0.7rem; color: var(--muted); margin-left: 4px; }
+    .boost-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .boost-bar > i {
+      display: block;
+      height: 100%;
+      width: 42%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, rgba(var(--ambient-rgb),0.4), var(--ambient));
+    }
+    .phase-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px dashed var(--border);
+    }
+    .parking-pin-card {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(var(--ambient-rgb), 0.08);
+      border: 1px solid rgba(var(--ambient-rgb), 0.28);
+    }
+    .parking-pin-card .coords { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+
+    /* MBUX */
+    .mbux-card {
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 18px;
+      background: linear-gradient(160deg, rgba(28,37,51,0.9), rgba(10,14,20,0.95));
+      max-width: 640px;
+    }
+    .mbux-card ul {
+      margin: 12px 0 0 18px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      line-height: 1.55;
+    }
+    .mbux-card li { margin-bottom: 4px; }
+
+    .webview-mock {
+      flex: 1;
+      border-radius: 14px;
+      border: 1px solid rgba(var(--ambient-rgb), 0.3);
+      background:
+        linear-gradient(180deg, rgba(15,23,42,0.9), rgba(2,6,23,0.95));
+      padding: 16px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 180px;
+    }
+    .webview-mock.show { display: flex; }
+    .webview-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(0,0,0,0.35);
+      border: 1px solid var(--border);
+    }
+    .webview-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+
+    .footer-note {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 900px) {
+      .device { aspect-ratio: auto; height: min(72vh, 520px); }
+      .home-split { grid-template-columns: 1fr; grid-template-rows: 1.1fr 1fr; }
+      .map-pane { border-right: none; border-bottom: 1px solid var(--border); }
+      .voice-layout, .obd-grid, .app-grid { grid-template-columns: 1fr 1fr; }
+      .obd-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="page-header">
+      <div>
+        <h1>Mercy CockpitOS</h1>
+        <p>Prototipe UI/UX interaktif · layar widescreen 10,25" · GLC 200 (2022)</p>
+      </div>
+      <div class="badge-doc">Standalone · tanpa CDN · file:// siap</div>
+    </header>
+
+    <section class="toolbar" aria-label="Simulator toolbar">
+      <div class="toolbar-row">
+        <div class="toolbar-label">Ambient Light</div>
+        <div class="chip-group" id="ambientPresets" role="group" aria-label="Preset warna ambient">
+          <button type="button" class="chip color active" data-color="#38BDF8" data-rgb="56,189,248" title="Ice Blue" aria-label="Ice Blue"><span style="--swatch:#38BDF8"></span></button>
+          <button type="button" class="chip color" data-color="#F59E0B" data-rgb="245,158,11" title="Warm Amber" aria-label="Warm Amber"><span style="--swatch:#F59E0B"></span></button>
+          <button type="button" class="chip color" data-color="#A78BFA" data-rgb="167,139,250" title="Ambient Violet" aria-label="Ambient Violet"><span style="--swatch:#A78BFA"></span></button>
+          <button type="button" class="chip color" data-color="#34D399" data-rgb="52,211,153" title="Emerald" aria-label="Emerald"><span style="--swatch:#34D399"></span></button>
+          <button type="button" class="chip color" data-color="#FB7185" data-rgb="251,113,133" title="Crimson" aria-label="Crimson"><span style="--swatch:#FB7185"></span></button>
+        </div>
+      </div>
+
+      <div class="toolbar-row">
+        <div class="toolbar-label">Preset Mode</div>
+        <div class="chip-group" id="presetModes" role="group">
+          <button type="button" class="chip active" data-preset="commute">Commute</button>
+          <button type="button" class="chip" data-preset="night">Night Focus</button>
+          <button type="button" class="chip" data-preset="park">Parkir / Lounge</button>
+        </div>
+      </div>
+
+      <div class="toolbar-row">
+        <div class="toolbar-label">Fase</div>
+        <div class="chip-group" id="phaseToggle" role="group">
+          <button type="button" class="chip active" data-phase="1">Fase 1 · AI Box</button>
+          <button type="button" class="chip" data-phase="2">Fase 2 · + OBD2</button>
+        </div>
+      </div>
+
+      <div class="toolbar-row">
+        <div class="toolbar-label">Kecepatan</div>
+        <div class="slider-wrap">
+          <input type="range" id="speedSlider" min="0" max="140" value="42" aria-label="Simulasi kecepatan" />
+          <div class="speed-readout" id="speedReadout">42 km/j</div>
+        </div>
+        <button type="button" class="sim-btn" id="btnBriefing">Drive Briefing (15s)</button>
+        <button type="button" class="sim-btn" id="btnGeofenceHome">Geofence · Rumah</button>
+        <button type="button" class="sim-btn" id="btnGeofenceOffice">Geofence · Kantor</button>
+      </div>
+    </section>
+
+    <div class="device-stage">
+      <div class="device" id="device">
+        <div class="ambient-strip" aria-hidden="true"></div>
+        <div class="screen" id="screen">
+          <div class="toast" id="toast" role="status" aria-live="polite">
+            <span class="wave" aria-hidden="true"></span>
+            <span id="toastText">Siap</span>
+          </div>
+
+          <nav class="dock" id="dock" aria-label="Dock pengemudi">
+            <div class="dock-clock" id="dockClock">--:--</div>
+            <div class="dock-badge" id="ganjilBadge">Ganjil</div>
+            <div class="dock-preset" id="dockPreset">Commute</div>
+
+            <button type="button" class="dock-btn active" data-view="home" title="Home">
+              <svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg>
+              <span>Home</span>
+            </button>
+            <button type="button" class="dock-btn" data-view="map" title="Peta">
+              <svg viewBox="0 0 24 24"><path d="M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4.5L15 7 9 4z"/><path d="M9 4v13.5M15 7v13"/></svg>
+              <span>Peta</span>
+            </button>
+            <button type="button" class="dock-btn" data-view="agents" title="Cloud Agents">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M5 19a7 7 0 0 1 14 0"/><path d="M19 8h2M3 8h2M12 3V1"/></svg>
+              <span>Agents</span>
+            </button>
+            <button type="button" class="dock-btn" data-view="voice" title="Catat Voice Note">
+              <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+              <span>Catat</span>
+            </button>
+            <button type="button" class="dock-btn" data-view="apps" title="Aplikasi">
+              <svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>
+              <span>Apps</span>
+            </button>
+            <button type="button" class="dock-btn" data-view="trip" title="Trip / OBD2">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/><path d="M7 16h10"/></svg>
+              <span>Trip</span>
+            </button>
+
+            <div class="dock-spacer"></div>
+            <div class="hold-hint">Tahan 1 dtk<br/>→ Catat</div>
+            <button type="button" class="dock-mbux" data-view="mbux" title="Kembali ke MBUX">MBUX<br/>Bawaan</button>
+          </nav>
+
+          <main class="workspace" id="workspace">
+            <!-- HOME -->
+            <section class="view active" id="view-home" data-view-panel="home">
+              <div class="home-split" id="homeCommute">
+                <div class="map-pane" id="homeMap" data-hold-target="map">
+                  <div class="map-controls">
+                    <button type="button" class="pill active" data-nav="gmaps">Google Maps</button>
+                    <button type="button" class="pill" data-nav="waze">Waze</button>
+                    <button type="button" class="pill" data-route="home">Pulang</button>
+                    <button type="button" class="pill" data-route="office">Kantor</button>
+                    <button type="button" class="pill" id="btnFullscreenMap">Fullscreen</button>
+                  </div>
+                  <svg class="map-svg" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                    <defs>
+                      <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+                        <path d="M32 0H0V32" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+                      </pattern>
+                    </defs>
+                    <rect width="640" height="360" fill="#0b1118"/>
+                    <rect width="640" height="360" fill="url(#grid)"/>
+                    <path d="M40 280 C120 260, 160 200, 220 190 S340 210, 380 150 S470 70, 600 90" stroke="rgba(255,255,255,0.08)" stroke-width="18" fill="none" stroke-linecap="round"/>
+                    <path d="M40 280 C120 260, 160 200, 220 190 S340 210, 380 150 S470 70, 600 90" class="route" id="routeLine"/>
+                    <circle cx="220" cy="190" r="7" fill="var(--ambient)"/>
+                    <circle cx="220" cy="190" r="14" fill="none" stroke="var(--ambient)" stroke-opacity="0.35" stroke-width="2"/>
+                    <text x="236" y="186" fill="#9aa7b8" font-size="11" font-family="Segoe UI, sans-serif">Posisi Anda</text>
+                    <text x="460" y="78" fill="#9aa7b8" font-size="11" font-family="Segoe UI, sans-serif" id="routeLabel">→ Rumah</text>
+                  </svg>
+                  <div class="eta-chip" id="etaChip">ETA <strong>28 mnt</strong> · 14,2 km · lalu lintas sedang</div>
+                  <div class="map-hold-hint">Tahan 1 detik untuk Catat</div>
+                </div>
+
+                <aside class="cards-pane">
+                  <article class="card">
+                    <div class="card-head">
+                      <div class="card-title">Cloud Agents</div>
+                      <button type="button" class="ghost-btn" id="btnTtsHome" style="padding:4px 8px;font-size:0.68rem;">Bacakan</button>
+                    </div>
+                    <div class="agent-list" id="agentListHome"></div>
+                  </article>
+
+                  <article class="card">
+                    <div class="card-head"><div class="card-title">Media</div></div>
+                    <div class="media-row">
+                      <div class="media-art" aria-hidden="true"></div>
+                      <div class="media-info">
+                        <div class="track" id="trackTitle">Night Drive Playlist</div>
+                        <div class="artist">Mercy Cabin Audio</div>
+                      </div>
+                    </div>
+                    <div class="media-controls">
+                      <button type="button" id="btnPrev" aria-label="Sebelumnya"><svg viewBox="0 0 24 24"><path d="M6 6v12h2V6zm3.5 6 8.5 6V6z"/></svg></button>
+                      <button type="button" class="play" id="btnPlay" aria-label="Putar/Jeda"><svg viewBox="0 0 24 24" id="playIcon"><path d="M8 5v14l11-7z"/></svg></button>
+                      <button type="button" id="btnNext" aria-label="Berikutnya"><svg viewBox="0 0 24 24"><path d="M16 6v12h2V6zM6 6l8.5 6L6 18z"/></svg></button>
+                    </div>
+                  </article>
+
+                  <article class="card">
+                    <div class="card-head"><div class="card-title">Status · GPS / OBD2</div></div>
+                    <div class="trip-grid">
+                      <div class="stat" id="statSpeed"><div class="v" id="cardSpeed">42</div><div class="l">km/j</div></div>
+                      <div class="stat"><div class="v" id="cardGps">GPS</div><div class="l">Sinyal OK</div></div>
+                      <div class="stat" id="statObdMini"><div class="v" id="cardRpm">—</div><div class="l">RPM</div></div>
+                    </div>
+                    <button type="button" class="pin-btn" id="btnParkingPin">Simpan Auto Parking Pin + lantai</button>
+                  </article>
+                </aside>
+              </div>
+
+              <div class="night-view" id="homeNight" style="display:none;">
+                <div class="night-speed"><span id="nightSpeed">42</span><small>KM/J</small></div>
+                <div class="night-turn">↗ Belok kanan 400 m · Tol Dalam Kota</div>
+                <div class="night-media">
+                  <button type="button" id="nightPrev" aria-label="Prev" style="color:var(--text);">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M6 6v12h2V6zm3.5 6 8.5 6V6z"/></svg>
+                  </button>
+                  <span id="nightTrack">Night Drive Playlist</span>
+                  <button type="button" id="nightPlay" aria-label="Play" style="color:var(--ambient);">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                  </button>
+                  <button type="button" id="nightNext" aria-label="Next" style="color:var(--text);">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M16 6v12h2V6zM6 6l8.5 6L6 18z"/></svg>
+                  </button>
+                </div>
+                <button type="button" class="night-exit" id="btnExitNight">Keluar Night Focus</button>
+              </div>
+            </section>
+
+            <!-- FULLSCREEN MAP -->
+            <section class="view panel fullscreen-map" id="view-map" data-view-panel="map">
+              <div class="panel-title">
+                <span>Peta Layar Penuh</span>
+                <button type="button" class="ghost-btn" data-goto="home">Tutup</button>
+              </div>
+              <div class="map-pane" style="flex:1;border-radius:12px;overflow:hidden;" data-hold-target="map">
+                <div class="map-controls">
+                  <button type="button" class="pill active" data-nav="gmaps">Google Maps</button>
+                  <button type="button" class="pill" data-nav="waze">Waze</button>
+                  <button type="button" class="pill" data-route="home">Pulang</button>
+                  <button type="button" class="pill" data-route="office">Kantor</button>
+                </div>
+                <svg class="map-svg" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                  <defs>
+                    <pattern id="gridFull" width="32" height="32" patternUnits="userSpaceOnUse">
+                      <path d="M32 0H0V32" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+                    </pattern>
+                  </defs>
+                  <rect width="640" height="360" fill="#0b1118"/>
+                  <rect width="640" height="360" fill="url(#gridFull)"/>
+                  <path d="M40 280 C120 260, 160 200, 220 190 S340 210, 380 150 S470 70, 600 90" stroke="rgba(255,255,255,0.08)" stroke-width="18" fill="none" stroke-linecap="round"/>
+                  <path d="M40 280 C120 260, 160 200, 220 190 S340 210, 380 150 S470 70, 600 90" class="route"/>
+                  <circle cx="220" cy="190" r="7" fill="var(--ambient)"/>
+                </svg>
+                <div class="eta-chip">ETA <strong id="etaFull">28 mnt</strong> · Tahan 1 dtk untuk Catat</div>
+              </div>
+            </section>
+
+            <!-- AGENTS -->
+            <section class="view panel agents-full" id="view-agents" data-view-panel="agents">
+              <div class="panel-title">
+                <span>Cloud Agents · Grok Build</span>
+              </div>
+              <p class="panel-sub">Status live proses coding agent — sumber polling API / PR GitHub</p>
+              <div class="agent-list" id="agentListFull"></div>
+              <div class="agents-actions">
+                <button type="button" class="primary-btn" id="btnTtsAll">Bacakan Semua (TTS)</button>
+                <button type="button" class="ghost-btn" id="btnWebview" disabled>Buka WebView cursor.com/agents</button>
+              </div>
+              <div class="webview-mock" id="webviewMock">
+                <div class="webview-bar"><span class="webview-dot"></span> https://cursor.com/agents · Mode Parkir</div>
+                <div style="font-size:0.9rem;font-weight:600;">Cursor Agents</div>
+                <div style="font-size:0.78rem;color:var(--muted);line-height:1.5;">
+                  Mock WebView: daftar agent Grok Build, balas instruksi, dan tinjau PR — hanya tersedia saat Preset Parkir / Lounge.
+                </div>
+              </div>
+            </section>
+
+            <!-- VOICE -->
+            <section class="view panel" id="view-voice" data-view-panel="voice">
+              <div class="panel-title"><span>Voice Note &amp; Voice-to-Agent</span></div>
+              <p class="panel-sub">Rekam satu sentuhan · transkripsi Indonesia · simpan atau kirim ke agent</p>
+              <div class="voice-layout">
+                <div class="rec-stage">
+                  <button type="button" class="rec-orb" id="recOrb" aria-label="Mulai/stop rekaman">
+                    <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+                  </button>
+                  <div id="recStatus" style="font-size:0.85rem;color:var(--muted);">Ketuk untuk merekam</div>
+                  <div style="font-size:0.7rem;color:var(--muted);text-align:center;">Atau tahan 1 detik di peta/dock</div>
+                </div>
+                <div class="voice-editor">
+                  <textarea id="transcript" placeholder="Transkrip akan muncul di sini…"></textarea>
+                  <div class="toggle-row" id="voiceTarget">
+                    <button type="button" class="chip active" data-target="github">Simpan ke GitHub Notes</button>
+                    <button type="button" class="chip" data-target="agent">Kirim ke Grok Bot / Gemini</button>
+                  </div>
+                  <button type="button" class="primary-btn" id="btnSendVoice">Simpan Catatan</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- APPS -->
+            <section class="view panel" id="view-apps" data-view-panel="apps">
+              <div class="panel-title"><span>App Drawer</span></div>
+              <p class="panel-sub" id="appsLockNote">Mode Jalan: hiburan terkunci. Buka Parkir / Lounge untuk YouTube, Instagram, Chrome.</p>
+              <div class="app-grid" id="appGrid"></div>
+            </section>
+
+            <!-- TRIP / OBD -->
+            <section class="view panel" id="view-trip" data-view-panel="trip">
+              <div class="panel-title"><span>Trip / OBD2</span><span id="phaseLabel" style="font-size:0.75rem;color:var(--muted);">Fase 1</span></div>
+              <div class="parking-pin-card">
+                <div>
+                  <div style="font-weight:600;font-size:0.9rem;">Auto Parking Pin</div>
+                  <div class="coords" id="parkingInfo">Belum disimpan · siap tangkap GPS + catatan lantai</div>
+                </div>
+                <button type="button" class="primary-btn" id="btnParkingPin2">Simpan Pin</button>
+              </div>
+              <div id="phase1Block">
+                <div class="phase-note">Fase 1 · AI Box: speedometer GPS, jarak/durasi trip, cuaca, status hotspot. OBD2 belum aktif.</div>
+                <div class="obd-grid" style="margin-top:10px;">
+                  <div class="obd-tile"><div class="l">Kecepatan GPS</div><div class="v" id="tripGpsSpeed">42<span class="u">km/j</span></div></div>
+                  <div class="obd-tile"><div class="l">Jarak trip</div><div class="v">14,2<span class="u">km</span></div></div>
+                  <div class="obd-tile"><div class="l">Durasi</div><div class="v">28<span class="u">mnt</span></div></div>
+                  <div class="obd-tile"><div class="l">Cuaca</div><div class="v" style="font-size:1rem;">29° · Berawan</div></div>
+                </div>
+              </div>
+              <div id="phase2Block" style="display:none;">
+                <div class="phase-note">Fase 2 · OBD2 read-only: telemetry ECU, health monitor, DTC + penjelasan AI. Tidak ada perintah tulis ke ECU.</div>
+                <div class="obd-grid" style="margin-top:10px;">
+                  <div class="obd-tile"><div class="l">ECU Speed</div><div class="v" id="obdSpeed">42<span class="u">km/j</span></div></div>
+                  <div class="obd-tile"><div class="l">RPM</div><div class="v" id="obdRpm">1850<span class="u">rpm</span></div></div>
+                  <div class="obd-tile"><div class="l">Boost Turbo</div><div class="v" id="obdBoost">0,42<span class="u">bar</span></div><div class="boost-bar"><i id="boostFill"></i></div></div>
+                  <div class="obd-tile"><div class="l">Battery</div><div class="v" id="obdBatt">12,6<span class="u">V</span></div></div>
+                  <div class="obd-tile"><div class="l">Coolant</div><div class="v" id="obdCool">91<span class="u">°C</span></div></div>
+                  <div class="obd-tile"><div class="l">Fuel</div><div class="v" id="obdFuel">11,4<span class="u">km/L</span></div></div>
+                  <div class="obd-tile"><div class="l">Service</div><div class="v" id="obdService">820<span class="u">km</span></div></div>
+                  <div class="obd-tile"><div class="l">Engine Load</div><div class="v">38<span class="u">%</span></div></div>
+                </div>
+                <div class="agents-actions" style="margin-top:12px;">
+                  <button type="button" class="primary-btn" id="btnDtc">Scan DTC + Jelaskan AI</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- MBUX -->
+            <section class="view panel" id="view-mbux" data-view-panel="mbux">
+              <div class="panel-title"><span>Handoff ke MBUX Bawaan</span></div>
+              <div class="mbux-card">
+                <p style="font-size:0.9rem;line-height:1.5;">Kontrol kendaraan tetap aman di MBUX / tombol fisik GLC 200. Mercy CockpitOS tidak mengontrol jaringan CAN bus Mercedes.</p>
+                <ul>
+                  <li>AC &amp; zona iklim kabin</li>
+                  <li>Ambient light fisik kabin (warna/kecerahan)</li>
+                  <li>Kamera 360 &amp; parkir</li>
+                  <li>Cluster speedometer di balik setir</li>
+                  <li>Mode berkendara Comfort / Sport</li>
+                </ul>
+                <p style="margin-top:14px;font-size:0.78rem;color:var(--muted);">Gunakan pintasan ini untuk kembali ke UI MBUX bawaan, lalu kembali ke launcher kapan saja dari AI Box.</p>
+                <button type="button" class="primary-btn" style="margin-top:14px;" data-goto="home">Kembali ke CockpitOS</button>
+              </div>
+            </section>
+          </main>
+        </div>
+      </div>
+    </div>
+
+    <p class="footer-note">Prototipe visual sesuai FITUR.md · tanpa logo Mercedes · zero dependency</p>
+  </div>
+
+  <script>
+(function () {
+  "use strict";
+
+  var state = {
+    ambient: "#38BDF8",
+    preset: "commute",
+    phase: 1,
+    speed: 42,
+    view: "home",
+    nav: "gmaps",
+    route: "home",
+    playing: true,
+    recording: false,
+    voiceTarget: "github",
+    parkingPin: null,
+    toastTimer: null,
+    holdTimer: null,
+    trackIndex: 0,
+    speedAlertShown: false
+  };
+
+  var tracks = [
+    "Night Drive Playlist",
+    "Podcast · Coding on the Road",
+    "Jazz Cabin Soft"
+  ];
+
+  var sampleTranscripts = [
+    "Tol Dalam Kota macet di Semanggi, pertimbangkan lewat TB Simatupang. Ingatkan PR mercy-cockpit-os untuk review malam ini.",
+    "Parkir di P3 dekat lift utara mall. Beli adaptor OBD2 Vgate minggu depan.",
+    "Ide fitur: Voice-to-Agent langsung kirim brief ke Grok Bot tanpa buka laptop."
+  ];
+
+  var agents = [
+    { name: "Grok Build · docs-sync", repo: "mercy-cockpit-os · PR #12", status: "running", label: "Running", summary: "Menyelaraskan FITUR.md dengan prototipe UI" },
+    { name: "Agent · obd-scaffold", repo: "mercy-cockpit-os", status: "review", label: "Butuh Review", summary: "Skeleton ObdService read-only siap ditinjau" },
+    { name: "Agent · voice-note", repo: "cockpit-notes", status: "done", label: "Selesai", summary: "Pipeline STT + sinkron GitHub Notes hijau" },
+    { name: "Agent · ci-fix", repo: "mercy-cockpit-os · CI", status: "error", label: "Error", summary: "Lint gagal di modul launcher — perlu retry" }
+  ];
+
+  var apps = [
+    { id: "gmaps", name: "Google Maps", mon: "GM", entertainment: false },
+    { id: "waze", name: "Waze", mon: "WZ", entertainment: false },
+    { id: "grok", name: "Grok Bot", mon: "GX", entertainment: false },
+    { id: "gemini", name: "Gemini", mon: "GE", entertainment: false },
+    { id: "youtube", name: "YouTube", mon: "YT", entertainment: true },
+    { id: "ig", name: "Instagram", mon: "IG", entertainment: true },
+    { id: "chrome", name: "Chrome", mon: "CH", entertainment: true }
+  ];
+
+  function $(id) { return document.getElementById(id); }
+
+  function showToast(msg) {
+    var el = $("toast");
+    $("toastText").textContent = msg;
+    el.classList.add("show");
+    if (state.toastTimer) clearTimeout(state.toastTimer);
+    state.toastTimer = setTimeout(function () {
+      el.classList.remove("show");
+    }, 4200);
+  }
+
+  function setAmbient(color, rgb) {
+    state.ambient = color;
+    document.documentElement.style.setProperty("--ambient", color);
+    document.documentElement.style.setProperty("--ambient-rgb", rgb);
+    var buttons = document.querySelectorAll("#ambientPresets .chip");
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].classList.toggle("active", buttons[i].getAttribute("data-color") === color);
+    }
+  }
+
+  function ganjilGenapLabel(date) {
+    var day = date.getDate();
+    return day % 2 === 1 ? "Ganjil" : "Genap";
+  }
+
+  function updateClock() {
+    var now = new Date();
+    var h = now.getHours();
+    var m = now.getMinutes();
+    var hh = (h < 10 ? "0" : "") + h;
+    var mm = (m < 10 ? "0" : "") + m;
+    $("dockClock").textContent = hh + ":" + mm;
+    $("ganjilBadge").textContent = "Jakarta · " + ganjilGenapLabel(now);
+  }
+
+  function presetLabel(p) {
+    if (p === "night") return "Night Focus";
+    if (p === "park") return "Parkir / Lounge";
+    return "Commute";
+  }
+
+  function isParkMode() {
+    return state.preset === "park" || state.speed === 0;
+  }
+
+  function setPreset(preset) {
+    state.preset = preset;
+    var buttons = document.querySelectorAll("#presetModes .chip");
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].classList.toggle("active", buttons[i].getAttribute("data-preset") === preset);
+    }
+    $("dockPreset").textContent = presetLabel(preset);
+
+    var dim = preset === "night" ? "0.72" : "1";
+    document.documentElement.style.setProperty("--screen-dim", dim);
+
+    var night = $("homeNight");
+    var commute = $("homeCommute");
+    if (preset === "night") {
+      night.style.display = "flex";
+      commute.style.display = "none";
+      if (state.view === "home") {
+        /* stay on home night canvas */
+      } else {
+        setView("home");
+      }
+    } else {
+      night.style.display = "none";
+      commute.style.display = "grid";
+    }
+
+    updateParkLocks();
+    showToast("Preset: " + presetLabel(preset));
+  }
+
+  function setPhase(phase) {
+    state.phase = phase;
+    var buttons = document.querySelectorAll("#phaseToggle .chip");
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].classList.toggle("active", Number(buttons[i].getAttribute("data-phase")) === phase);
+    }
+    $("phaseLabel").textContent = phase === 2 ? "Fase 2 · OBD2" : "Fase 1 · AI Box";
+    $("phase1Block").style.display = phase === 1 ? "block" : "none";
+    $("phase2Block").style.display = phase === 2 ? "block" : "none";
+    updateSpeedUI();
+  }
+
+  function updateSpeedUI() {
+    var s = state.speed;
+    var readout = $("speedReadout");
+    readout.textContent = s + " km/j";
+    readout.classList.toggle("alert", s > 100);
+    $("cardSpeed").textContent = String(s);
+    $("nightSpeed").textContent = String(s);
+    $("tripGpsSpeed").innerHTML = s + '<span class="u">km/j</span>';
+    $("statSpeed").classList.toggle("alert", s > 100);
+
+    if (state.phase === 2) {
+      var rpm = Math.round(800 + s * 28);
+      var boost = (s / 140 * 0.9).toFixed(2).replace(".", ",");
+      $("cardRpm").textContent = String(rpm);
+      $("obdSpeed").innerHTML = s + '<span class="u">km/j</span>';
+      $("obdRpm").innerHTML = rpm + '<span class="u">rpm</span>';
+      $("obdBoost").innerHTML = boost + '<span class="u">bar</span>';
+      $("boostFill").style.width = Math.min(100, (s / 140) * 100) + "%";
+    } else {
+      $("cardRpm").textContent = "—";
+    }
+
+    if (s > 100) {
+      if (!state.speedAlertShown) {
+        state.speedAlertShown = true;
+        showToast("Peringatan batas kecepatan · " + s + " km/j (> 100)");
+      }
+    } else {
+      state.speedAlertShown = false;
+    }
+
+    updateParkLocks();
+  }
+
+  function updateParkLocks() {
+    var park = state.preset === "park";
+    $("btnWebview").disabled = !park;
+    if (!park) {
+      $("webviewMock").classList.remove("show");
+    }
+    var note = $("appsLockNote");
+    if (park) {
+      note.textContent = "Mode Parkir / Lounge: semua aplikasi terbuka, termasuk YouTube, Instagram, Chrome, dan WebView agents.";
+      note.className = "panel-sub";
+    } else {
+      note.textContent = "Mode Jalan: hiburan terkunci. Buka Parkir / Lounge untuk YouTube, Instagram, Chrome.";
+      note.className = "lock-note";
+    }
+    renderApps();
+  }
+
+  function setView(view) {
+    state.view = view;
+    var panels = document.querySelectorAll(".view");
+    for (var i = 0; i < panels.length; i++) {
+      panels[i].classList.toggle("active", panels[i].getAttribute("data-view-panel") === view);
+    }
+    var dockBtns = document.querySelectorAll(".dock-btn, .dock-mbux");
+    for (var j = 0; j < dockBtns.length; j++) {
+      dockBtns[j].classList.toggle("active", dockBtns[j].getAttribute("data-view") === view);
+    }
+    if (view === "home" && state.preset === "night") {
+      $("homeNight").style.display = "flex";
+      $("homeCommute").style.display = "none";
+    }
+  }
+
+  function renderAgents() {
+    function rowHtml(a) {
+      return (
+        '<button type="button" class="agent-row" data-agent="' + a.name + '">' +
+          '<span class="status-dot ' + a.status + '"></span>' +
+          '<span class="agent-meta"><div class="name">' + a.name + '</div><div class="sub">' + a.repo + " · " + a.summary + "</div></span>" +
+          '<span class="status-badge">' + a.label + "</span>" +
+        "</button>"
+      );
+    }
+    var home = agents.slice(0, 3).map(rowHtml).join("");
+    var full = agents.map(rowHtml).join("");
+    $("agentListHome").innerHTML = home;
+    $("agentListFull").innerHTML = full;
+  }
+
+  function renderApps() {
+    var park = state.preset === "park";
+    var html = "";
+    for (var i = 0; i < apps.length; i++) {
+      var a = apps[i];
+      var locked = a.entertainment && !park;
+      html +=
+        '<button type="button" class="app-tile' + (locked ? " locked" : "") + '" data-app="' + a.id + '"' +
+        (locked ? " disabled" : "") + ">" +
+        '<div class="icon">' + a.mon + "</div>" +
+        '<div class="label">' + a.name + "</div>" +
+        "</button>";
+    }
+    $("appGrid").innerHTML = html;
+  }
+
+  function speakAgentsSummary() {
+    var lines = agents.map(function (a) {
+      return a.name + ": " + a.label + ". " + a.summary;
+    });
+    showToast("TTS · " + lines.join(" · "));
+  }
+
+  function startHold(target) {
+    clearHold();
+    state.holdTimer = setTimeout(function () {
+      state.holdTimer = null;
+      setView("voice");
+      startRecording(true);
+      showToast("Gestur tahan 1 dtk · mulai Voice Note");
+    }, 1000);
+  }
+
+  function clearHold() {
+    if (state.holdTimer) {
+      clearTimeout(state.holdTimer);
+      state.holdTimer = null;
+    }
+  }
+
+  function startRecording(fromGesture) {
+    state.recording = true;
+    $("recOrb").classList.add("recording");
+    $("recStatus").textContent = fromGesture ? "Merekam… (gestur)" : "Merekam… ketuk lagi untuk stop";
+    showToast("Voice Note · merekam");
+  }
+
+  function stopRecording() {
+    state.recording = false;
+    $("recOrb").classList.remove("recording");
+    $("recStatus").textContent = "Transkrip siap · edit lalu simpan / kirim";
+    var sample = sampleTranscripts[Math.floor(Math.random() * sampleTranscripts.length)];
+    $("transcript").value = sample;
+    showToast("TTS · Catatan tersimpan sementara. Siap dikirim.");
+  }
+
+  function saveParkingPin() {
+    var floorNote = "P3 dekat lift utara";
+    state.parkingPin = {
+      lat: -6.2245,
+      lng: 106.8432,
+      note: floorNote,
+      at: new Date()
+    };
+    var info = "GPS -6.2245, 106.8432 · " + floorNote;
+    $("parkingInfo").textContent = info;
+    showToast("Parking Pin disimpan · " + floorNote);
+  }
+
+  function runBriefing() {
+    showToast("Drive Briefing · Mercy CockpitOS · GLC 200 — cuaca 29° berawan, Tol Dalam Kota 28 mnt, 1 agent Butuh Review, 1 PR selesai semalam.");
+  }
+
+  function runGeofence(place) {
+    var label = place === "home" ? "Rumah" : "Kantor";
+    showToast("Geofence tiba · " + label + " — 2 catatan suara hari ini, 1 agent siap ditinjau, 1 PR butuh review.");
+    if (place === "home" || place === "office") {
+      /* keep current view; toast is the card summary */
+    }
+  }
+
+  function bindNavPills(root) {
+    var navs = root.querySelectorAll("[data-nav]");
+    for (var i = 0; i < navs.length; i++) {
+      navs[i].addEventListener("click", function (e) {
+        var btn = e.currentTarget;
+        var val = btn.getAttribute("data-nav");
+        state.nav = val;
+        var group = btn.parentNode.querySelectorAll("[data-nav]");
+        for (var j = 0; j < group.length; j++) {
+          group[j].classList.toggle("active", group[j].getAttribute("data-nav") === val);
+        }
+        showToast(val === "waze" ? "Navigasi · Waze" : "Navigasi · Google Maps");
+      });
+    }
+    var routes = root.querySelectorAll("[data-route]");
+    for (var r = 0; r < routes.length; r++) {
+      routes[r].addEventListener("click", function (e) {
+        var btn = e.currentTarget;
+        var val = btn.getAttribute("data-route");
+        state.route = val;
+        var label = val === "home" ? "→ Rumah" : "→ Kantor";
+        var eta = val === "home" ? "28 mnt" : "22 mnt";
+        var routeLabel = $("routeLabel");
+        if (routeLabel) routeLabel.textContent = label;
+        $("etaChip").innerHTML = "ETA <strong>" + eta + "</strong> · lalu lintas sedang";
+        var etaFull = $("etaFull");
+        if (etaFull) etaFull.textContent = eta;
+        showToast("Rute cepat · " + (val === "home" ? "Pulang" : "Kantor"));
+      });
+    }
+  }
+
+  function setTrack(i) {
+    state.trackIndex = (i + tracks.length) % tracks.length;
+    var title = tracks[state.trackIndex];
+    $("trackTitle").textContent = title;
+    $("nightTrack").textContent = title;
+  }
+
+  function initEvents() {
+    document.querySelectorAll("#ambientPresets .chip").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        setAmbient(btn.getAttribute("data-color"), btn.getAttribute("data-rgb"));
+      });
+    });
+
+    document.querySelectorAll("#presetModes .chip").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        setPreset(btn.getAttribute("data-preset"));
+      });
+    });
+
+    document.querySelectorAll("#phaseToggle .chip").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        setPhase(Number(btn.getAttribute("data-phase")));
+      });
+    });
+
+    $("speedSlider").addEventListener("input", function (e) {
+      state.speed = Number(e.target.value);
+      updateSpeedUI();
+    });
+
+    $("btnBriefing").addEventListener("click", runBriefing);
+    $("btnGeofenceHome").addEventListener("click", function () { runGeofence("home"); });
+    $("btnGeofenceOffice").addEventListener("click", function () { runGeofence("office"); });
+
+    document.querySelectorAll("[data-view]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        setView(btn.getAttribute("data-view"));
+      });
+    });
+
+    document.querySelectorAll("[data-goto]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        setView(btn.getAttribute("data-goto"));
+      });
+    });
+
+    $("btnFullscreenMap").addEventListener("click", function () { setView("map"); });
+    $("btnExitNight").addEventListener("click", function () { setPreset("commute"); });
+
+    $("btnTtsHome").addEventListener("click", speakAgentsSummary);
+    $("btnTtsAll").addEventListener("click", speakAgentsSummary);
+
+    $("btnWebview").addEventListener("click", function () {
+      if (state.preset !== "park") {
+        showToast("WebView hanya di Parkir / Lounge");
+        return;
+      }
+      $("webviewMock").classList.add("show");
+      showToast("Membuka WebView cursor.com/agents");
+    });
+
+    $("btnParkingPin").addEventListener("click", saveParkingPin);
+    $("btnParkingPin2").addEventListener("click", saveParkingPin);
+
+    $("btnDtc").addEventListener("click", function () {
+      showToast("DTC · P0420 — katalis efisiensi rendah. AI: aman dikendarai ke bengkel, pantau performa & konsumsi BBM.");
+    });
+
+    $("recOrb").addEventListener("click", function () {
+      if (state.recording) stopRecording();
+      else startRecording(false);
+    });
+
+    document.querySelectorAll("#voiceTarget .chip").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.voiceTarget = btn.getAttribute("data-target");
+        document.querySelectorAll("#voiceTarget .chip").forEach(function (c) {
+          c.classList.toggle("active", c === btn);
+        });
+        $("btnSendVoice").textContent = state.voiceTarget === "github"
+          ? "Simpan Catatan"
+          : "Kirim ke Grok Bot / Gemini";
+      });
+    });
+
+    $("btnSendVoice").addEventListener("click", function () {
+      var text = $("transcript").value.trim();
+      if (!text) {
+        showToast("Belum ada transkrip — rekam dulu");
+        return;
+      }
+      if (state.voiceTarget === "github") {
+        showToast("TTS · Disimpan ke GitHub Notes");
+      } else {
+        showToast("TTS · Dikirim ke Grok Bot / Gemini (Voice-to-Agent)");
+      }
+    });
+
+    $("btnPrev").addEventListener("click", function () { setTrack(state.trackIndex - 1); });
+    $("btnNext").addEventListener("click", function () { setTrack(state.trackIndex + 1); });
+    $("nightPrev").addEventListener("click", function () { setTrack(state.trackIndex - 1); });
+    $("nightNext").addEventListener("click", function () { setTrack(state.trackIndex + 1); });
+    $("btnPlay").addEventListener("click", function () {
+      state.playing = !state.playing;
+      showToast(state.playing ? "Media · putar" : "Media · jeda");
+    });
+    $("nightPlay").addEventListener("click", function () {
+      state.playing = !state.playing;
+      showToast(state.playing ? "Media · putar" : "Media · jeda");
+    });
+
+    $("appGrid").addEventListener("click", function (e) {
+      var tile = e.target.closest(".app-tile");
+      if (!tile || tile.disabled) {
+        if (tile && tile.classList.contains("locked")) {
+          showToast("Terkunci · aktifkan Parkir / Lounge");
+        }
+        return;
+      }
+      showToast("Membuka " + tile.querySelector(".label").textContent);
+    });
+
+    $("agentListFull").addEventListener("click", function (e) {
+      var row = e.target.closest(".agent-row");
+      if (!row) return;
+      if (state.preset === "park") {
+        $("webviewMock").classList.add("show");
+        showToast("Detail agent · WebView (Parkir)");
+      } else {
+        showToast("Detail agent terkunci saat berkendara — gunakan TTS atau Parkir / Lounge");
+      }
+    });
+
+    bindNavPills(document);
+
+    var holdTargets = document.querySelectorAll("[data-hold-target], #dock");
+    for (var h = 0; h < holdTargets.length; h++) {
+      (function (el) {
+        el.addEventListener("mousedown", function () { startHold(el); });
+        el.addEventListener("mouseup", clearHold);
+        el.addEventListener("mouseleave", clearHold);
+        el.addEventListener("touchstart", function (ev) {
+          if (ev.cancelable) { /* allow */ }
+          startHold(el);
+        }, { passive: true });
+        el.addEventListener("touchend", clearHold);
+        el.addEventListener("touchcancel", clearHold);
+      })(holdTargets[h]);
+    }
+  }
+
+  function boot() {
+    renderAgents();
+    renderApps();
+    updateClock();
+    setInterval(updateClock, 15000);
+    updateSpeedUI();
+    setPhase(1);
+    initEvents();
+    showToast("Mercy CockpitOS siap · prototipe interaktif");
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();
+  </script>
+</body>
+</html>

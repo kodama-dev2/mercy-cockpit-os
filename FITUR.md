@@ -122,3 +122,20 @@ Arsitektur aplikasi menyiapkan antarmuka `ObdService` yang bersifat opsional/mod
 - [ ] Beli **Android AI Box CarPlay** (chipset Qualcomm Snapdragon, RAM minimal 4GB/64GB atau 8GB/128GB, bukan wireless adapter biasa; contoh: Carlinkit Tbox Plus/Max/Ambient atau Ottocast Picasou 2 / OttoAibox P3).
 - [ ] Siapkan akun Google khusus mobil untuk login di AI Box.
 - [ ] (Fase 2) Beli adaptor OBD2 Bluetooth dengan fitur *auto-sleep* (Vgate iCar Pro / OBDLink).
+
+---
+
+## 8. Fitur Pengalaman Cockpit (Disetujui — Fase 1)
+
+Fitur tambahan agar pengalaman di kabin GLC 200 terasa seperti cockpit modern yang menyatu dan aman dipakai tanpa banyak melihat layar:
+
+- [ ] **Drive Briefing saat Mobil Nyala:** Animasi pembuka singkat (*Mercy CockpitOS · GLC 200*) diikuti ringkasan suara AI 15 detik (cuaca, lalu lintas arah rutin, dan status Cloud Agent / PR yang baru selesai semalam; dapat dimatikan kapan saja).
+- [ ] **Preset Mode Cockpit (1 Tap):**
+  - **Commute:** Peta besar + ETA Rumah/Kantor + kartu Cloud Agent + Voice Note.
+  - **Night Focus (Tol / Malam):** Layar super gelap (*Night Dimming*), hanya menampilkan kecepatan besar, arah belokan berikutnya, dan kontrol musik agar mata tidak lelah.
+  - **Parkir / Lounge:** Membuka akses penuh ke YouTube, Instagram, Chrome, dan WebView `cursor.com/agents`.
+- [ ] **Gestur Tanpa Lihat Layar:** Tahan 1 detik di area peta/dock untuk langsung mulai rekam **Voice Note**, dan geser dua jari untuk ganti lagu atau atur volume tanpa mencari tombol kecil.
+- [ ] **Auto Parking Pin + Catatan Lantai:** Otomatis menyimpan koordinat GPS terakhir saat mobil berhenti/dimatikan, lengkap dengan pintasan catatan suara cepat (contoh: *"parkir di P3 dekat lift utara"*) agar tidak lupa posisi parkir di mall.
+- [ ] **Info Ganjil-Genap & Batas Kecepatan (Jakarta):** Badge tipis di pojok layar yang otomatis menampilkan status hari ganjil/genap serta peringatan halus saat kecepatan melewati batas tol yang diatur pengguna.
+- [ ] **Geofence Pengingat Tiba:** Begitu mobil memasuki area rumah atau kantor, tampil kartu ringkas berisi rangkuman catatan suara hari itu dan jumlah PR/agent yang siap ditinjau.
+- [ ] **Voice-to-Agent:** Selain mencatat ide, tersedia tombol suara cepat untuk langsung mengirim instruksi singkat ke Grok Bot atau Gemini tanpa mengetik.
